@@ -2,6 +2,7 @@ import OMAStatements.S_oeis_a338075
 import Mathlib
 
 /-!
+Shorter proof (the first solve keeps its credit).
 # A338075: generating function and recurrence for `t(n-1) + t(n)`, `t(n) = (3n)! / n!³`
 
 The generating-function identity is just `a(n) = t(n-1) + t(n)` read coefficientwise.
@@ -19,11 +20,7 @@ namespace OMA.S_oeis_a338075
 lemma t_succ (n : ℕ) :
     t (n + 1) = t n * (3 * (3 * (n : ℚ) + 1) * (3 * (n : ℚ) + 2)) / ((n : ℚ) + 1) ^ 2 := by
   unfold t
-  have e : 3 * (n + 1) = 3 * n + 2 + 1 := by ring
-  have h1 : ((3 * n).factorial : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-  have h2 : (n.factorial : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero _)
-  have h3 : ((n : ℚ) + 1) ≠ 0 := by positivity
-  rw [e, Nat.factorial_succ (3 * n + 2), Nat.factorial_succ (3 * n + 1), Nat.factorial_succ (3 * n),
+  rw [show 3 * (n + 1) = 3 * n + 2 + 1 by ring, Nat.factorial_succ (3 * n + 2), Nat.factorial_succ (3 * n + 1), Nat.factorial_succ (3 * n),
     Nat.factorial_succ n]
   push_cast
   field_simp
@@ -51,11 +48,6 @@ theorem OMA.solution : type_of% @OMA.S_oeis_a338075.main := by
     have s3 := t_succ (n + 2)
     have s4 := t_succ (n + 3)
     push_cast at s2 s3 s4
-    have hn : (0 : ℚ) ≤ (n : ℚ) := Nat.cast_nonneg n
-    have p1 : ((n : ℚ) + 1) ≠ 0 := by positivity
-    have p2 : ((n : ℚ) + 1 + 1) ≠ 0 := by positivity
-    have p3 : ((n : ℚ) + 2 + 1) ≠ 0 := by positivity
-    have p4 : ((n : ℚ) + 3 + 1) ≠ 0 := by positivity
     rw [a1, a2, a3, a4, s4, s3, s2, s1]
     field_simp
     ring
